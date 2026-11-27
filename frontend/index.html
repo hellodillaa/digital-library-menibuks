@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <!-- 1. Mengatur encoding karakter -->
+    <meta charset="UTF-8" />
+    <!-- 2. Mengatur tampilan responsif -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Perpustakaan Digital</title>
+    <link rel="stylesheet" href="./assets/css/style.css" />
+  </head>
+  <body>
+    <!-- Tempat aplikasi Vue dipasang -->
+    <div id="app"></div>
+
+    <!-- Library dari CDN: harus dimuat SEBELUM main.js -->
+     <!-- 6. Memanggil Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <!-- 7. Memanggil Vue Router 4 -->
+    <script src="https://unpkg.com/vue-router@4.5.0/dist/vue-router.global.prod.js"></script>
+
+    <!-- Kode aplikasi kita (ES Modules) -->
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
