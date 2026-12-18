@@ -37,7 +37,13 @@ class AuthController extends Controller
     // LOGOUT
     public function logout(Request $request)
     {
-        $request->user()->tokens()->delete();
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json(['message' => 'Unauthenticated'], 401);
+        }
+
+        $user->tokens()->delete();
 
         return response()->json(['message' => 'Logout berhasil'], 200);
     }

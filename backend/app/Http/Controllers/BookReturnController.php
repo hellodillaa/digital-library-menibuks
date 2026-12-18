@@ -29,7 +29,15 @@ class BookReturnController extends Controller
             'book_condition' => 'required|in:Baik,Rusak,Hilang',
         ]);
 
+        $admin = $request->user();
+        if (!$admin) {
+            return response()->json(['message' => 'Unauthenticated'], 401);
+        }
+
         $loan = Loan::with('book')->find($request->loan_id);
+        if (!$loan) {
+            return response()->json(['message' => 'Data peminjaman tidak ditemukan'], 404);
+        }
 
         // Hitung jumlah hari terlambat (0 jika tepat waktu)
         $lateDays = (int) Carbon::parse($loan->due_date)
@@ -44,10 +52,10 @@ class BookReturnController extends Controller
         };
         $fine = ($lateDays * self::LATE_FEE_PER_DAY) + $conditionFee;
 
-        $bookReturn = DB::transaction(function () use ($request, $loan, $fine) {
+        $bookReturn = DB::transaction(function () use ($request, $loan, $admin, $fine) {
             $bookReturn = BookReturn::create([
                 'loan_id'        => $loan->id,
-                'admin_id'       => $request->user()->id,
+                'admin_id'       => $admin->id,
                 'return_date'    => $request->return_date,
                 'fine_amount'    => $fine,
                 'book_condition' => $request->book_condition,
@@ -60,7 +68,7 @@ class BookReturnController extends Controller
             ]);
 
             // Stok tersedia bertambah, kecuali buku hilang
-            if ($request->book_condition !== 'Hilang') {
+            if ($request->book_condition !== 'Hilang' && $loan->book) {
                 $book = $loan->book;
                 $book->update([
                     'available_stock' => min($book->stock, $book->available_stock + 1),

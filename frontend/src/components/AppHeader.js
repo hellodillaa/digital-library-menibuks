@@ -3,8 +3,8 @@ export default {
   template: `
     <header class="app-header">
       <div class="brand">
-        <h2>Perpustakaan Digital</h2>
-        <span>Admin Panel</span>
+        <h2>Menibuks</h2>
+        <span>Perpustakaan Digital • Admin Panel</span>
       </div>
       <nav class="navigation">
         <router-link to="/dashboard">Dashboard</router-link>

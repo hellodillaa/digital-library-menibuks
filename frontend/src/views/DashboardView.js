@@ -1,21 +1,62 @@
-import AppHeader from "../components/AppHeader.js";
+/*
+|--------------------------------------------------------------------------
+| Dashboard Admin
+| Statistik diambil dari Laravel: /api/books, /api/members, /api/loans, /api/returns
+|--------------------------------------------------------------------------
+*/
+import AppHeader from '../components/AppHeader.js';
+import { getBuku } from '../services/bukuService.js';
+import { getAnggota } from '../services/anggotaService.js';
+import { getPeminjaman, getPengembalian } from '../services/transaksiService.js';
+import { toArray } from '../services/api.js';
 
 export default {
-  name: "DashboardView",
+  name: 'DashboardView',
 
-  // Daftarkan komponen yang dipakai di template
-  components: {
-    AppHeader,
-  },
+  components: { AppHeader },
 
-  // Data dummy, nanti diganti data dari Laravel
   data() {
     return {
-      totalBuku: 120,
-      totalAnggota: 85,
-      totalPeminjaman: 24,
-      totalPengembalian: 15,
+      totalBuku: 0,
+      totalAnggota: 0,
+      totalPeminjaman: 0,
+      totalPengembalian: 0,
+      loading: false,
+      error: '',
     };
+  },
+
+  methods: {
+    async fetchDashboard() {
+      this.loading = true;
+      this.error = '';
+
+      try {
+        // Promise.all: keempat request jalan bersamaan, bukan satu-satu
+        const [buku, anggota, peminjaman, pengembalian] = await Promise.all([
+          getBuku(),
+          getAnggota(),
+          getPeminjaman(),
+          getPengembalian(),
+        ]);
+
+        this.totalBuku = toArray(buku).length;
+        this.totalAnggota = toArray(anggota).length;
+        this.totalPeminjaman = toArray(peminjaman).length;
+        this.totalPengembalian = toArray(pengembalian).length;
+      } catch (error) {
+        console.error('Error Dashboard:', error);
+        this.error = error.response
+          ? `Dashboard gagal mengambil data API (HTTP ${error.response.status}).`
+          : 'Dashboard tidak bisa terhubung ke API. Pastikan "php artisan serve" berjalan.';
+      } finally {
+        this.loading = false;
+      }
+    },
+  },
+
+  mounted() {
+    this.fetchDashboard();
   },
 
   template: `
@@ -24,7 +65,11 @@ export default {
 
       <main class="content">
         <h1>Dashboard Admin</h1>
-        <p class="welcome">Selamat datang di Aplikasi Perpustakaan Digital.</p>
+        <p class="welcome">Selamat datang di Menibuks (Perpustakaan Digital).</p>
+        <p>Sistem Informasi Perpustakaan Digital Menibuks berbasis Web.</p>
+        
+        <div v-if="loading" class="loading">Memuat statistik Dashboard...</div>
+        <div v-if="error" class="error-message">{{ error }}</div>
 
         <div class="stat-grid">
           <div class="stat-card">

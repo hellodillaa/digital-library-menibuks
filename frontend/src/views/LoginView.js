@@ -19,8 +19,8 @@ export default {
   template: `
     <div class="login-container">
       <div class="login-card">
-        <h1>Perpustakaan Digital</h1>
-        <p class="subtitle">Silakan login sebagai Admin</p>
+        <h1>Menibuks</h1>
+        <p class="subtitle">Perpustakaan Digital by Dilla Salsabila — Admin</p>
 
         <form @submit.prevent="loginDemo">
           <div class="form-group">

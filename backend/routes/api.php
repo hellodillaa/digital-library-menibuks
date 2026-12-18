@@ -15,7 +15,7 @@ use App\Http\Controllers\FinePaymentController;
 Route::post('/login', [AuthController::class, 'login']);
 
 // Endpoint yang dilindungi token Sanctum
-Route::middleware('auth:sanctum')->group(function () {
+// Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
@@ -28,4 +28,4 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('loans', LoanController::class);
     Route::apiResource('returns', BookReturnController::class)->only(['index', 'show', 'store']);
     Route::apiResource('fine-payments', FinePaymentController::class)->only(['index', 'show', 'store']);
-});
+//});
